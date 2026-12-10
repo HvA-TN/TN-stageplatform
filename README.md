@@ -101,12 +101,21 @@ zichtbaar te maken of **Gesloten** om deze verborgen te houden. Vink een of meer
 van de zes domeinen aan en voeg maximaal zes trefwoorden toe met Enter of de knop Toevoegen. De onderliggende JSON
 wordt automatisch opgebouwd; je hoeft deze niet zelf te bewerken.
 
+Vink bij **Rechtstreeks contact met de opdrachtgever** de optie **Toon contactgegevens
+op de opdrachtenpagina** aan. Vul een e-mailadres of telefoonnummer in en eventueel
+de naam van de contactpersoon. Je kunt deze gegevens hier ook aanpassen. Vink de
+optie uit om de gegevens bij de volgende publicatie van de opdrachtenpagina te halen.
+
 ### Inzendingen uit de inbox overnemen
 
 De inbox staat in een apart blok onder het opdrachtenbeheer. Documenten hebben
 een eigen downloadgedeelte. Klik op **Overnemen om te bewerken** om een inzending
-als gesloten opdracht in het formulier te openen. Controleer de inhoud, vul de
-docent, domeinen en trefwoorden aan en sla op. Markeer de inzending daarna als
+als gesloten opdracht in het formulier te openen. Staat de opdrachtgever rechtstreeks
+contact toe? Kies dan **Overnemen met contactgegevens** om de naam, het e-mailadres en
+het eventuele telefoonnummer bij de opdracht te tonen. Deze knop werkt ook als je de
+opdracht al hebt overgenomen. In het bewerkformulier zie je welke gegevens studenten
+krijgen en kun je ze weer verwijderen. Controleer de inhoud, kies **Open** als de
+opdracht klaar is voor studenten en publiceer de opgeslagen lijst. Markeer de inzending daarna als
 afgehandeld. De e-mailimport is verwijderd.
 
 ### Wachtwoorden wijzigen

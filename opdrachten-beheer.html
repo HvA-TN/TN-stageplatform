@@ -55,8 +55,18 @@
               <label class="assignment-field">Startperiode<input id="veld-periode" data-field="periode" class="search-input" type="text"></label>
               <label class="assignment-field">Uploaddatum<input id="veld-uploaddatum" data-field="uploaddatum" class="search-input" type="date"></label>
               <label class="assignment-field">Docent<input id="veld-docent" data-field="docent" class="search-input" type="text"></label>
-              <label class="assignment-field">Contactgegevens<input id="veld-contact" data-field="contact" class="search-input" type="text"></label>
+              <label class="assignment-field">Contactgegevens voor beheer<input id="veld-contact" data-field="contact" class="search-input" type="text"></label>
               <label class="assignment-field">Status<select id="veld-status" data-field="status" class="search-input"><option value="closed">Gesloten</option><option value="open">Open</option></select></label>
+              <fieldset class="assignment-domains assignment-field-wide">
+                <legend>Rechtstreeks contact met de opdrachtgever</legend>
+                <label><input id="contactTonen" type="checkbox" aria-controls="gedeeldContact"> Toon contactgegevens op de opdrachtenpagina</label>
+                <p id="contactVoorselectie" hidden>De opdrachtgever heeft gekozen voor voorselectie door de docent.</p>
+                <div id="gedeeldContact" hidden>
+                  <label class="assignment-field">Naam contactpersoon<input id="contactNaam" class="search-input" type="text"></label>
+                  <label class="assignment-field">E-mailadres<input id="contactEmail" class="search-input" type="email"></label>
+                  <label class="assignment-field">Telefoonnummer<input id="contactTelefoon" class="search-input" type="tel"></label>
+                </div>
+              </fieldset>
               <label class="assignment-field assignment-field-wide">Beschrijving<textarea id="veld-beschrijving" data-field="beschrijving" rows="6"></textarea></label>
               <fieldset class="assignment-domains assignment-field-wide"><legend>Domeinen</legend><div class="assignment-domain-options">
                 <label><input type="checkbox" name="opdrachtDomein" value="Aarde, klimaat &amp; ruimte"><span>Aarde, klimaat &amp; ruimte</span></label>
@@ -128,7 +138,7 @@
     <script src="js/opdracht-toegang.js"></script>
     <script src="js/opdracht-crypto.js"></script>
     <script src="js/opdracht-formaat.js"></script>
-    <script src="js/beoordelingen.js?v=20260926-inbox"></script>
-    <script src="js/opdrachten-index.js?v=20260926-inbox"></script>
+    <script src="js/beoordelingen.js?v=20261210-editor"></script>
+    <script src="js/opdrachten-index.js?v=20261210-editor"></script>
   </body>
 </html>

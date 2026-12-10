@@ -12,6 +12,22 @@ function opdrachtTypes(opdracht) {
   return (opdracht.type || "").split("/").map(type => type.trim()).filter(Boolean);
 }
 
+function contactHtml(opdracht) {
+  const contact = opdracht.opdrachtgeverContact;
+  const regels = [];
+  if (contact?.naam) regels.push(escapeOpdracht(contact.naam));
+  if (contact?.email) {
+    const adres = encodeURIComponent(contact.email).replace(/%40/g, "@");
+    regels.push(`<a href="mailto:${adres}">${escapeOpdracht(contact.email)}</a>`);
+  }
+  if (contact?.telefoon) regels.push(`Telefoon: ${escapeOpdracht(contact.telefoon)}`);
+  const opdrachtgever = regels.length
+    ? `<div class="assignment-meta-item"><strong>Neem contact op met de opdrachtgever</strong><br>${regels.join("<br>")}</div>` : "";
+  const docent = opdracht.docent || !opdrachtgever
+    ? `<div class="assignment-meta-item"><strong>Neem contact op met docent:</strong><br>${escapeOpdracht(opdracht.docent)}</div>` : "";
+  return opdrachtgever + docent;
+}
+
 function uploadDatumHtml(value) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value || "")) return "";
   const datum = new Date(`${value}T00:00:00Z`);
@@ -128,7 +144,7 @@ function toonOpdrachten(opdrachten, totaal) {
           <h3>Over de opdracht</h3>
           <p class="assignment-description">${escapeOpdracht(beschrijving)}</p>
           <div class="assignment-meta">
-            <div class="assignment-meta-item"><strong>Neem contact op met docent:</strong><br>${escapeOpdracht(o.docent)}</div>
+            ${contactHtml(o)}
             <div class="assignment-meta-item"><strong>Domein:</strong><br>${alsLijst(o.domein).map(escapeOpdracht).join("<br>")}</div>
           </div>
           <div class="assignment-keywords">${alsLijst(o.keywords).map(k =>

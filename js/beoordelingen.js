@@ -98,14 +98,31 @@
         const transfer = document.createElement('button');
         transfer.disabled = Boolean(item.cleanup_started_at);
         transfer.type = 'button'; transfer.className = 'search-reset-button'; transfer.textContent = 'Overnemen om te bewerken';
-        transfer.addEventListener('click', () => {
-          const detail = { project: item.project, submissionId: item.id, accepted: false };
+        const rechtstreeks = item.contact.delen === 'Rechtstreeks, zonder voorselectie';
+        function overnemen(contactTonen) {
+          const { naam, email, telefoon } = item.contact;
+          const detail = { project: item.project, submissionId: item.id, contactTonen,
+            opdrachtgeverContact: rechtstreeks ? { naam, email, telefoon } : null, accepted: false };
           document.dispatchEvent(new CustomEvent('beoordelingovernemen', { detail }));
           if (detail.accepted) {
             transfer.disabled = true;
-            message.textContent = 'Overgenomen als gesloten opdracht. Bewerk, sla op en publiceer. Markeer de inzending daarna als afgehandeld.';
+            message.textContent = contactTonen
+              ? 'Contactgegevens toegevoegd. Sla de opdracht op en publiceer de opdrachtenlijst.'
+              : 'Overgenomen als gesloten opdracht. Bewerk, sla op en publiceer. Markeer de inzending daarna als afgehandeld.';
+          } else if (detail.error) {
+            message.textContent = detail.error;
           }
-        });
+        }
+        transfer.addEventListener('click', () => overnemen(false));
+        actions.appendChild(transfer);
+        if (rechtstreeks) {
+          const delen = document.createElement('button');
+          delen.type = 'button'; delen.className = 'search-reset-button';
+          delen.textContent = 'Overnemen met contactgegevens';
+          delen.disabled = Boolean(item.cleanup_started_at);
+          delen.addEventListener('click', () => overnemen(true));
+          actions.appendChild(delen);
+        }
         const archive = document.createElement('button');
         archive.disabled = Boolean(item.cleanup_started_at) || result.retentionConfigured === false;
         archive.type = 'button'; archive.className = 'search-reset-button';
@@ -118,7 +135,7 @@
             await load();
           } catch (error) { message.textContent = error.message; archive.disabled = false; }
         });
-        actions.append(transfer, archive);
+        actions.appendChild(archive);
         card.append(title, details, description, contact);
         if (files.length) card.appendChild(documents);
         card.appendChild(actions); list.appendChild(card);

@@ -6,6 +6,17 @@
   let downloadUrl, access, rows = [], selected = '', dirty = false, busy = false;
   let keywords = [];
   const keywordInput = el('veld-keywords');
+  const contactTonen = el('contactTonen');
+  const contactNaam = el('contactNaam'), contactEmail = el('contactEmail'), contactTelefoon = el('contactTelefoon');
+  // Keep suggestions from the inbox in this session until sharing is selected.
+  const inboxContacten = new Map();
+
+  function toonContactVelden() {
+    const delen = contactTonen.checked;
+    el('gedeeldContact').hidden = !delen;
+    for (const veld of [contactNaam, contactEmail, contactTelefoon]) veld.disabled = !delen;
+  }
+  contactTonen.addEventListener('change', toonContactVelden);
 
   function changed() {
     dirty = true;
@@ -69,6 +80,17 @@
     row.domein = [...knownDomains.filter(field => field.checked).map(field => field.value), ...extraDomains];
     if (!row.titel.trim()) { el('veld-titel').focus(); throw new Error('Vul een titel in.'); }
     if (!['open', 'closed'].includes(row.status)) throw new Error('Kies een geldige status.');
+    if (contactTonen.checked && row.contactNaVoorselectie !== true) {
+      const email = contactEmail.value.trim(), telefoon = contactTelefoon.value.trim();
+      if (!email && !telefoon) {
+        contactEmail.focus();
+        throw new Error('Vul een e-mailadres of telefoonnummer in voor rechtstreeks contact.');
+      }
+      if (!contactEmail.reportValidity()) throw new Error('Controleer het e-mailadres van de contactpersoon.');
+      row.opdrachtgeverContact = { naam: contactNaam.value.trim(), email, telefoon };
+    } else {
+      delete row.opdrachtgeverContact;
+    }
     rows[rows.findIndex(item => item.id === selected)] = opdrachtFormaat.orden(row);
   }
   function render() {
@@ -107,13 +129,27 @@
     }
     el('opdrachtLeeg').hidden = Boolean(row);
     editor.disabled = !row;
+    const viaDocent = row?.contactNaVoorselectie === true;
+    const contact = row?.opdrachtgeverContact || inboxContacten.get(row?.inzendingId);
+    el('contactVoorselectie').hidden = !viaDocent;
+    contactTonen.disabled = viaDocent;
+    contactTonen.checked = !viaDocent && Boolean(row?.opdrachtgeverContact);
+    contactNaam.value = contact?.naam || '';
+    contactEmail.value = contact?.email || '';
+    contactTelefoon.value = contact?.telefoon || '';
+    toonContactVelden();
     el('opdrachtLabel').textContent = row ? id : 'Geen selectie';
     render();
   }
   function lock(value) {
     busy = value;
     for (const element of [...form.elements, ...open.elements]) element.disabled = value;
-    if (!value) { editor.disabled = !selected; el('opdrachtVerwijderen').disabled = !selected; }
+    if (!value) {
+      editor.disabled = !selected;
+      el('opdrachtVerwijderen').disabled = !selected;
+      contactTonen.disabled = !el('contactVoorselectie').hidden;
+      toonContactVelden();
+    }
     logout.disabled = value;
   }
   open.addEventListener('submit', async event => {
@@ -159,23 +195,27 @@
       search.value = ''; show(id); changed(); el('veld-titel').focus();
     } catch (error) { status.textContent = error.message; }
   });
-  function importeerInzending(project, submissionId) {
-    const row = opdrachtFormaat.importeer(project);
-    capture();
-    row.id = allocateId();
-    if (submissionId) row.inzendingId = submissionId;
-    rows.push(row);
-    search.value = ''; show(row.id); changed();
-    status.textContent = 'Opdracht geïmporteerd als gesloten. Controleer de inhoud en sla daarna op.';
-  }
   document.addEventListener('beoordelingovernemen', event => {
     if (busy || !access) return;
+    const { project, submissionId, opdrachtgeverContact, contactTonen } = event.detail;
     try {
-      if (rows.some(row => row.inzendingId === event.detail.submissionId)) throw new Error('Deze inzending staat al in de opdrachtenlijst.');
-      importeerInzending(event.detail.project, event.detail.submissionId);
+      capture();
+      let row = rows.find(item => item.inzendingId === submissionId);
+      if (row && !contactTonen) throw new Error('Deze inzending staat al in de opdrachtenlijst.');
+      if (!row) {
+        row = { ...opdrachtFormaat.importeer(project), id: allocateId(), inzendingId: submissionId };
+        rows.push(row);
+      }
+      if (opdrachtgeverContact) {
+        inboxContacten.set(submissionId, opdrachtgeverContact);
+        if (contactTonen) row.opdrachtgeverContact = opdrachtgeverContact;
+      } else {
+        row.contactNaVoorselectie = true;
+      }
+      search.value = ''; show(row.id); changed();
       event.detail.accepted = true;
       el('veld-titel').focus();
-    } catch (error) { status.textContent = error.message; }
+    } catch (error) { event.detail.error = status.textContent = error.message; }
   });
   el('opdrachtVerwijderen').addEventListener('click', () => {
     if (!selected || !window.confirm(`${selected} verwijderen? Dit wordt definitief wanneer je opslaat.`)) return;
@@ -214,6 +254,7 @@
     if (busy || (dirty && !window.confirm('Uitloggen zonder je wijzigingen op te slaan?'))) return;
     if (downloadUrl) URL.revokeObjectURL(downloadUrl);
     downloadUrl = access = null; rows = []; selected = ''; dirty = false;
+    inboxContacten.clear();
     el('beheerDownload').removeAttribute('href');
     open.reset(); form.reset(); index.replaceChildren(); show('');
     form.hidden = confirmation.hidden = logout.hidden = true; open.hidden = false;

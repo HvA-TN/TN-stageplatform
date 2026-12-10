@@ -712,6 +712,7 @@ body.dark-mode .info-card .password-error { color: #ffb4ab; }
 .assignment-field { display: grid; align-content: start; gap: 6px; min-width: 0; }
 .assignment-field small { color: var(--text-soft); font-weight: normal; }
 .assignment-field-wide { grid-column: 1 / -1; }
+#gedeeldContact:not([hidden]) { display: grid; gap: 10px; margin-top: 12px; }
 .keyword-entry { display: flex; align-items: center; gap: 8px; }
 .keyword-entry input { flex: 1; }
 .keyword-entry button { flex-shrink: 0; }
